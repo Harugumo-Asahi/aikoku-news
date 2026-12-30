@@ -236,14 +236,13 @@
       getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // TODO: Firebase Console (jp-aikoku-news-36420) の Web アプリ設定値に置き換えてください
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
+      apiKey: "AIzaSyDxV_vjJBwogs0kw7EGeflBomc8ntw_wM8",
       authDomain: "jp-aikoku-news-36420.firebaseapp.com",
       projectId: "jp-aikoku-news-36420",
-      storageBucket: "jp-aikoku-news-36420.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      storageBucket: "jp-aikoku-news-36420.firebasestorage.app",
+      messagingSenderId: "151342238188",
+      appId: "1:151342238188:web:80df0fd419afe33d1518c9"
     };
 
     const sampleArticles = [
@@ -332,48 +331,43 @@
       renderArticles();
     });
 
-    let auth = null, db = null;
-    const hasRealConfig = !firebaseConfig.apiKey.startsWith("YOUR_");
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    if (hasRealConfig) {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      document.getElementById("user-status").textContent = user ? `${user.displayName || user.email}` : "未ログイン";
+      document.getElementById("login-btn").style.display = user ? "none" : "";
+      document.getElementById("logout-btn").style.display = user ? "" : "none";
+    });
 
-      onAuthStateChanged(auth, (user) => {
-        state.user = user;
-        document.getElementById("user-status").textContent = user ? `${user.displayName || user.email}` : "未ログイン";
-        document.getElementById("login-btn").style.display = user ? "none" : "";
-        document.getElementById("logout-btn").style.display = user ? "" : "none";
-      });
+    document.getElementById("login-btn").addEventListener("click", async () => {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    });
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
 
-      document.getElementById("login-btn").addEventListener("click", async () => {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-      });
-      document.getElementById("logout-btn").addEventListener("click", async () => {
-        await signOut(auth);
-      });
-
-      try {
-        const q = query(collection(db, "articles"), orderBy("createdAt", "desc"));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          state.articles = snap.docs.map(d => {
-            const data = d.data();
-            return {
-              id: d.id,
-              category: data.category || "政治",
-              title: data.title || "",
-              body: data.body || "",
-              author: data.author || "編集部",
-              createdAtLabel: data.createdAt?.toDate ? data.createdAt.toDate().toLocaleDateString("ja-JP") : ""
-            };
-          });
-          document.getElementById("db-status").textContent = "Firestoreから読み込み中";
-        }
-      } catch (err) {
-        document.getElementById("db-status").textContent = "Firestore読込待機中（ルール確認可）";
+    try {
+      const q = query(collection(db, "articles"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        state.articles = snap.docs.map(d => {
+          const data = d.data();
+          return {
+            id: d.id,
+            category: data.category || "政治",
+            title: data.title || "",
+            body: data.body || "",
+            author: data.author || "編集部",
+            createdAtLabel: data.createdAt?.toDate ? data.createdAt.toDate().toLocaleDateString("ja-JP") : ""
+          };
+        });
+        document.getElementById("db-status").textContent = "Firestoreから読み込み中";
       }
+    } catch (err) {
+      document.getElementById("db-status").textContent = "Firestore読込待機中（ルール確認可）";
     }
 
     document.getElementById("post-form").addEventListener("submit", async (e) => {
@@ -392,7 +386,7 @@
         createdAtLabel: "たった今"
       };
 
-      if (db && state.user) {
+      if (state.user) {
         const ref = await addDoc(collection(db, "articles"), {
           title, category, body,
           author: newArticle.author,
@@ -402,7 +396,7 @@
         newArticle.id = ref.id;
         showToast("Firestoreに投稿しました");
       } else {
-        showToast("画面上に追加しました（Firebase設定後に保存）");
+        showToast("画面上に追加しました（ログインすると保存されます）");
       }
 
       state.articles.unshift(newArticle);
