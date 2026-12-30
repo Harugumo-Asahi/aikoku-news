@@ -1,382 +1,416 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>日本愛国新聞</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet" />
+  <meta name="description" content="日本愛国新聞 — 最新ニュース・論説・特集" />
+  <meta property="og:title" content="日本愛国新聞" />
+  <meta property="og:description" content="日本愛国新聞 — 最新ニュース・論説・特集" />
+  <meta property="og:type" content="website" />
   <style>
     :root {
-      --crimson: #B80028;
-      --crimson-dark: #8E001E;
-      --crimson-soft: #FDF2F4;
-      --bg: #F7F7F8;
-      --text: #18181B;
-      --muted: #52525B;
-      --border: #E4E4E7;
+      --paper: #f7f4ec;
+      --ink: #171614;
+      --muted: #5c5850;
+      --line: #2a2723;
+      --accent: #9e1b1b;
+      --card: #fffdf8;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Noto Sans JP", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-    .err-bar { display: none; background: #991B1B; color: #fff; padding: 8px 14px; font-size: 12px; white-space: pre-wrap; }
-    .header { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 3px solid var(--crimson); }
-    .header-inner { max-width: 1080px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .brand-title { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.04em; color: var(--crimson); text-decoration: none; }
-    .nav { background: #fff; border-bottom: 1px solid var(--border); }
-    .nav-inner { max-width: 1080px; margin: 0 auto; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; }
-    .cat-btn { border: 0; background: none; padding: 9px 12px; font-size: 0.88rem; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
-    .cat-btn.active { color: var(--crimson); border-bottom-color: var(--crimson); }
-    .container { max-width: 1080px; margin: 16px auto 56px; padding: 0 16px; }
-    .toolbar { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
-    .search { width: min(320px, 100%); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.9rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
-    .card-img { width: 100%; height: 136px; object-fit: cover; border-radius: 8px; background: var(--crimson-soft); }
-    .badge { background: var(--crimson-soft); color: var(--crimson); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .card-title { margin: 0; font-size: 1rem; font-weight: 900; cursor: pointer; line-height: 1.4; }
-    .card-title:hover { color: var(--crimson); }
-    .card-excerpt { margin: 0; color: var(--muted); font-size: 0.84rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .card-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .article-page { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-width: 780px; margin: 0 auto; }
-    .article-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .article-title { margin: 0 0 14px; font-size: clamp(1.3rem, 4.5vw, 1.9rem); font-weight: 900; line-height: 1.35; }
-    .article-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 16px; background: var(--crimson-soft); }
-    .article-body { white-space: pre-wrap; font-size: 0.98rem; line-height: 1.85; }
-    .btn { border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
-    .btn:hover { border-color: var(--crimson); color: var(--crimson); }
-    .btn-primary { background: var(--crimson); border-color: var(--crimson); color: #fff; }
-    .btn-primary:hover { background: var(--crimson-dark); border-color: var(--crimson-dark); color: #fff; }
-    .x-btn { background: #111827; color: #fff; text-decoration: none; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; }
-    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
-    .modal.open { display: flex; }
-    .modal-box { width: min(600px, 100%); max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 14px; padding: 20px; }
-    .field { margin-bottom: 11px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
-    .field input, .field select, .field textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.92rem; }
-    .field textarea { min-height: 150px; }
-    .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-    @media (max-width: 600px) {
-      .container { margin: 12px auto 44px; padding: 0 12px; }
-      .grid { grid-template-columns: 1fr; gap: 10px; }
-      .card-img { height: 120px; }
-      .article-page { padding: 14px; border-radius: 12px; }
-      .article-img { max-height: 200px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      line-height: 1.75;
     }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      border-top: 4px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 14px 0 12px;
+      margin-bottom: 18px;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid #c9c3b8;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .masthead {
+      text-align: center;
+      font-size: clamp(30px, 7vw, 54px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      margin: 0;
+      line-height: 1.15;
+    }
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+    }
+    .nav-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      font-family: system-ui, -apple-system, sans-serif;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    button.active, button.primary {
+      background: var(--ink);
+      color: #fff;
+    }
+    button.accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .article {
+      background: var(--card);
+      border: 1px solid #d5cfc3;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-family: system-ui, sans-serif;
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 8px;
+      margin-bottom: 8px;
+    }
+    .article h2 {
+      margin: 4px 0 8px;
+      font-size: clamp(20px, 3.2vw, 28px);
+      line-height: 1.35;
+    }
+    .article-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: system-ui, sans-serif;
+      margin-bottom: 10px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    aside .panel {
+      background: var(--card);
+      border: 1px solid #d5cfc3;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    aside h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      padding: 8px 10px;
+      border: 1px solid #9d9689;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: system-ui, sans-serif;
+    }
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-family: system-ui, sans-serif;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
-  <div class="err-bar" id="errBar"></div>
-
-  <header class="header">
-    <div class="header-inner">
-      <a class="brand-title" href="#" id="homeLink">日本愛国新聞</a>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btn-primary" data-admin hidden id="openPost" type="button">投稿</button>
-        <button class="btn" data-admin hidden id="openCat" type="button">カテゴリ</button>
-        <button class="btn" id="openLogin" type="button">管理者ログイン</button>
-        <button class="btn" data-admin hidden id="logoutBtn" type="button">ログアウト</button>
+  <div class="wrap">
+    <header>
+      <div class="meta-bar">
+        <span id="today-label"></span>
+        <span>電子版・モバイル最適化</span>
       </div>
-    </div>
-  </header>
-
-  <nav class="nav" id="catNavWrap"><div class="nav-inner" id="catNav"></div></nav>
-
-  <main class="container">
-    <section id="listView">
-      <div class="toolbar">
-        <input class="search" id="searchInput" type="search" placeholder="キーワード検索..." />
-        <div id="status" style="font-size:12px;color:var(--muted);">初期化中...</div>
+      <h1 class="masthead">日本愛国新聞</h1>
+      <div class="sub-bar">
+        <div class="nav-cats" id="cat-buttons">
+          <button class="active" data-cat="すべて">すべて</button>
+          <button data-cat="政治">政治</button>
+          <button data-cat="経済">経済</button>
+          <button data-cat="論説">論説</button>
+          <button data-cat="社会">社会</button>
+        </div>
+        <div class="auth-box">
+          <span class="status" id="user-status">未ログイン</span>
+          <button class="primary" id="login-btn">Googleでログイン</button>
+          <button id="logout-btn" style="display:none;">ログアウト</button>
+        </div>
       </div>
-      <div class="grid" id="grid"></div>
-    </section>
+    </header>
 
-    <section id="articleView" style="display:none;">
-      <div style="margin-bottom:10px;">
-        <button class="btn" id="backToList" type="button">← 一覧へ戻る</button>
-      </div>
-      <article class="article-page">
-        <div class="article-meta">
-          <span class="badge" id="aCat"></span>
-          <span id="aDate" style="font-size:12px;color:var(--muted);"></span>
+    <main class="grid">
+      <section id="articles-list"></section>
+      <aside>
+        <div class="panel">
+          <h3>記事投稿（ログイン後）</h3>
+          <form id="post-form">
+            <input type="text" id="title-input" placeholder="見出しを入力" required />
+            <select id="cat-input">
+              <option value="政治">政治</option>
+              <option value="経済">経済</option>
+              <option value="論説">論説</option>
+              <option value="社会">社会</option>
+            </select>
+            <textarea id="body-input" placeholder="本文を入力" required></textarea>
+            <button type="submit" class="accent" style="width:100%;">紙面に掲載する</button>
+          </form>
+          <p class="status" id="db-status" style="margin-top:8px;">サンプル記事を表示中</p>
         </div>
-        <h1 class="article-title" id="aTitle"></h1>
-        <img class="article-img" id="aImg" alt="" style="display:none;" />
-        <div class="article-body" id="aBody"></div>
-        <div class="actions" style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);">
-          <a class="x-btn" id="aShare" target="_blank" rel="noopener">Xで共有</a>
-          <button class="btn" data-admin hidden id="editBtn" type="button">編集</button>
-          <button class="btn" data-admin hidden id="delBtn" type="button">削除</button>
-        </div>
-      </article>
-    </section>
-  </main>
-
-  <div class="modal" id="loginModal">
-    <div class="modal-box" style="max-width:400px;">
-      <h2 style="margin:0 0 12px;">管理者ログイン</h2>
-      <form id="loginForm">
-        <div class="field"><label>メール</label><input type="email" id="lEmail" required /></div>
-        <div class="field"><label>パスワード</label><input type="password" id="lPass" required /></div>
-        <div class="actions">
-          <button type="button" class="btn" id="cancelLogin">キャンセル</button>
-          <button type="submit" class="btn btn-primary">ログイン</button>
-        </div>
-      </form>
-    </div>
+      </aside>
+    </main>
   </div>
 
-  <div class="modal" id="editorModal">
-    <div class="modal-box">
-      <h2 id="edTitle" style="margin:0 0 12px;">記事を投稿</h2>
-      <form id="artForm">
-        <input type="hidden" id="artId" />
-        <div class="field"><label>見出し</label><input type="text" id="artTitle" required /></div>
-        <div class="field"><label>カテゴリ</label><select id="artCat" required></select></div>
-        <div class="field"><label>本文</label><textarea id="artBody" required></textarea></div>
-        <div class="field">
-          <label>記事画像（任意・自動圧縮）</label>
-          <input type="file" id="artImageFile" accept="image/*" />
-          <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;">
-            <img id="artImagePreview" alt="" style="display:none;max-height:120px;border-radius:8px;border:1px solid var(--border);" />
-            <button type="button" class="btn" id="clearArtImage" style="display:none;">画像を削除</button>
-          </div>
-        </div>
-        <div class="actions">
-          <button type="button" class="btn" id="cancelEd">キャンセル</button>
-          <button type="submit" class="btn btn-primary">保存</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal" id="catModal">
-    <div class="modal-box" style="max-width:460px;">
-      <h2 style="margin:0 0 12px;">カテゴリ管理</h2>
-      <form id="catForm" style="display:flex;gap:8px;margin-bottom:12px;">
-        <input type="text" id="newCat" placeholder="追加するカテゴリ名" required style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:10px;" />
-        <button class="btn btn-primary" type="submit">追加</button>
-      </form>
-      <div id="catList" style="display:grid;gap:8px;"></div>
-      <div class="actions"><button type="button" class="btn" id="closeCat">閉じる</button></div>
-    </div>
-  </div>
-
-  <script>
-    const $ = (id) => document.getElementById(id);
-    const showErr = (m) => { const el = $("errBar"); el.style.display = "block"; el.textContent += (el.textContent ? "\n" : "") + m; };
-    window.addEventListener("error", (e) => showErr("JS Error: " + (e.message || e)));
-    window.addEventListener("unhandledrejection", (e) => showErr("Promise Error: " + (e.reason?.message || e.reason)));
-    window.__firebaseReady = false;
-    window.__firebaseLogin = null;
-    window.__firebaseLogout = null;
-    $("openLogin").addEventListener("click", () => { $("loginModal").classList.add("open"); $("lEmail").focus(); });
-    $("cancelLogin").addEventListener("click", () => $("loginModal").classList.remove("open"));
-    $("logoutBtn").addEventListener("click", async () => { if (window.__firebaseLogout) await window.__firebaseLogout(); });
-    $("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!window.__firebaseReady || !window.__firebaseLogin) return alert("Firebase初期化中");
-      const btn = e.submitter || $("loginForm").querySelector('button[type="submit"]');
-      btn.disabled = true;
-      try {
-        await window.__firebaseLogin($("lEmail").value.trim(), $("lPass").value);
-        $("loginModal").classList.remove("open");
-        $("lPass").value = "";
-      } catch (err) {
-        alert("ログイン失敗: " + (err?.message || err));
-      } finally { btn.disabled = false; }
-    });
-  </script>
+  <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, where, getDocs, writeBatch, orderBy, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    // TODO: Firebase Console (jp-aikoku-news-36420) の Web アプリ設定値に置き換えてください
     const firebaseConfig = {
-      apiKey: "AIzaSyDxV_vjJBwogs0kw7EGeflBomc8ntw_wM8",
+      apiKey: "YOUR_API_KEY",
       authDomain: "jp-aikoku-news-36420.firebaseapp.com",
       projectId: "jp-aikoku-news-36420",
-      storageBucket: "jp-aikoku-news-36420.firebasestorage.app",
-      messagingSenderId: "151342238188",
-      appId: "1:151342238188:web:80df0fd419afe33d1518c9"
+      storageBucket: "jp-aikoku-news-36420.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    let categories = [], articles = [], selectedCat = "すべて", activeArticleId = "", currentArticle = null, currentImageData = "";
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const sampleArticles = [
+      {
+        id: "sample-1",
+        category: "政治",
+        title: "電子版「日本愛国新聞」が稼働開始 モバイル紙面を刷新",
+        body: "スマートフォンでも読みやすい紙面構成へ移行しました。ログイン後は記事投稿や共有リンクの作成が可能です。",
+        author: "編集部",
+        createdAtLabel: "本日"
+      },
+      {
+        id: "sample-2",
+        category: "論説",
+        title: "独立した情報発信基盤の意義と今後の展望",
+        body: "安定した配信環境と認証基盤を整えることで、読者との直接的な対話を継続していきます。",
+        author: "論説委員",
+        createdAtLabel: "本日"
+      }
+    ];
 
-    const fmtDate = (ts) => (ts?.toDate ? ts.toDate().toLocaleString("ja-JP") : "");
-    const shareToX = (a) => {
-      const shareUrl = `${location.origin}/share?article=${encodeURIComponent(a.id)}`;
-      return `https://twitter.com/intent/tweet?text=${encodeURIComponent(a.title + " | 日本愛国新聞")}&url=${encodeURIComponent(shareUrl)}`;
-    };
-    const getUrlArticleId = () => new URLSearchParams(location.search).get("article") || "";
-    const syncUrlArticleId = (id) => {
-      const url = new URL(location.href);
-      if (id) url.searchParams.set("article", id);
-      else url.searchParams.delete("article");
-      history.replaceState({}, "", url.toString());
-    };
+    const state = { category: "すべて", articles: [...sampleArticles], user: null };
 
-    function canvasToJpeg(img, width, quality) {
-      const c = document.createElement("canvas");
-      c.width = width;
-      c.height = Math.max(1, Math.round(img.height * (width / img.width)));
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      return c.toDataURL("image/jpeg", quality);
-    }
+    const todayEl = document.getElementById("today-label");
+    todayEl.textContent = new Intl.DateTimeFormat("ja-JP", {
+      year: "numeric", month: "long", day: "numeric", weekday: "short"
+    }).format(new Date());
 
-    function compressImageAuto(file, maxChars = 750_000) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onerror = () => reject(new Error("画像読み込み失敗"));
-        r.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("画像解析失敗"));
-          img.onload = () => {
-            let best = "";
-            for (const [w, q] of [[1000,0.78],[1000,0.65],[1000,0.52],[800,0.55],[800,0.42],[600,0.45],[480,0.4]]) {
-              best = canvasToJpeg(img, Math.min(img.width, w), q);
-              if (best.length <= maxChars) return resolve(best);
-            }
-            if (best.length <= 950_000) resolve(best);
-            else reject(new Error("画像が大きすぎます"));
-          };
-          img.src = r.result;
-        };
-        r.readAsDataURL(file);
-      });
-    }
-
-    function setEditorImage(dataUrl) {
-      currentImageData = dataUrl || "";
-      $("artImagePreview").src = currentImageData;
-      $("artImagePreview").style.display = currentImageData ? "block" : "none";
-      $("clearArtImage").style.display = currentImageData ? "inline-block" : "none";
-    }
-
-    function renderCats() {
-      $("catNav").innerHTML = "";
-      ["すべて", ...categories.map((c) => c.name)].forEach((name) => {
-        const b = document.createElement("button");
-        b.className = "cat-btn" + (selectedCat === name ? " active" : "");
-        b.textContent = name;
-        b.onclick = () => { selectedCat = name; showListView(); renderCats(); renderArticles(); };
-        $("catNav").appendChild(b);
-      });
-      $("artCat").innerHTML = categories.map((c) => `<option value="${c.name}">${c.name}</option>`).join("");
-      $("catList").innerHTML = "";
-      categories.forEach((c) => {
-        const row = document.createElement("div");
-        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;";
-        row.innerHTML = `<span style="font-weight:700;">${c.name}</span><div style="display:flex;gap:6px;"><button class="btn" data-ren>名前変更</button><button class="btn" data-del>削除</button></div>`;
-        row.querySelector("[data-ren]").onclick = async () => {
-          const next = prompt(`「${c.name}」の新しい名前`, c.name)?.trim();
-          if (!next || next === c.name) return;
-          await updateDoc(doc(db, "categories", c.id), { name: next, updatedAt: serverTimestamp() });
-          const snap = await getDocs(query(collection(db, "articles"), where("category", "==", c.name)));
-          for (let i = 0; i < snap.docs.length; i += 450) {
-            const batch = writeBatch(db);
-            snap.docs.slice(i, i + 450).forEach((d) => batch.update(d.ref, { category: next }));
-            await batch.commit();
-          }
-          if (selectedCat === c.name) selectedCat = next;
-        };
-        row.querySelector("[data-del]").onclick = () => deleteDoc(doc(db, "categories", c.id));
-        $("catList").appendChild(row);
-      });
-    }
-
-    function showListView() {
-      activeArticleId = ""; currentArticle = null; syncUrlArticleId("");
-      $("articleView").style.display = "none"; $("listView").style.display = "block"; $("catNavWrap").style.display = "block";
-      document.title = "日本愛国新聞";
-    }
-
-    function showArticlePage(a, updateUrl = true) {
-      activeArticleId = a.id; currentArticle = a;
-      if (updateUrl) syncUrlArticleId(a.id);
-      $("listView").style.display = "none"; $("catNavWrap").style.display = "none"; $("articleView").style.display = "block";
-      $("aCat").textContent = a.category || "一般";
-      $("aDate").textContent = fmtDate(a.createdAt);
-      $("aTitle").textContent = a.title;
-      $("aImg").src = a.imageData || "";
-      $("aImg").style.display = a.imageData ? "block" : "none";
-      $("aBody").textContent = a.body;
-      $("aShare").href = shareToX(a);
-      document.title = `${a.title} | 日本愛国新聞`;
-      scrollTo(0, 0);
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
     }
 
     function renderArticles() {
-      const qText = $("searchInput").value.trim().toLowerCase();
-      const list = articles.filter((a) => (selectedCat === "すべて" || a.category === selectedCat) && (!qText || (a.title + " " + a.body).toLowerCase().includes(qText)));
-      $("status").textContent = `${list.length}件の記事`;
-      $("grid").innerHTML = "";
-      list.forEach((a) => {
-        const card = document.createElement("article");
-        card.className = "card";
-        card.innerHTML = `
-          ${a.imageData ? `<img class="card-img" src="${a.imageData}" alt="" />` : ""}
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span class="badge">${a.category || "一般"}</span><span>${fmtDate(a.createdAt)}</span></div>
-          <h3 class="card-title">${a.title}</h3>
-          <p class="card-excerpt">${a.body}</p>
-          <div class="card-foot"><button class="btn" data-open>記事を読む</button><a class="x-btn" href="${shareToX(a)}" target="_blank" rel="noopener">Xで共有</a></div>
+      const list = document.getElementById("articles-list");
+      const filtered = state.category === "すべて"
+        ? state.articles
+        : state.articles.filter(a => a.category === state.category);
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="article"><p>このカテゴリの記事はまだありません。</p></div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(a => {
+        const shareUrl = `${location.origin}${location.pathname}?article=${encodeURIComponent(a.id)}`;
+        return `
+          <article class="article">
+            <span class="badge">${escapeHtml(a.category || "ニュース")}</span>
+            <h2>${escapeHtml(a.title)}</h2>
+            <div class="article-meta">${escapeHtml(a.author || "編集部")} ・ ${escapeHtml(a.createdAtLabel || "")}</div>
+            <p>${escapeHtml(a.body).replace(/\n/g, "<br>")}</p>
+            <div class="actions">
+              <button data-copy="${shareUrl}">リンクをコピー</button>
+              <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(a.title)}&url=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener">
+                <button type="button">Xで共有</button>
+              </a>
+            </div>
+          </article>
         `;
-        card.querySelector(".card-title").onclick = () => showArticlePage(a);
-        card.querySelector("[data-open]").onclick = () => showArticlePage(a);
-        $("grid").appendChild(card);
+      }).join("");
+
+      list.querySelectorAll("[data-copy]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          showToast("共有リンクをコピーしました");
+        });
       });
-      const targetId = activeArticleId || getUrlArticleId();
-      if (targetId) {
-        const found = articles.find((a) => a.id === targetId);
-        if (found) showArticlePage(found, false);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    document.getElementById("cat-buttons").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-cat]");
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      document.querySelectorAll("#cat-buttons button").forEach(b => b.classList.toggle("active", b === btn));
+      renderArticles();
+    });
+
+    let auth = null, db = null;
+    const hasRealConfig = !firebaseConfig.apiKey.startsWith("YOUR_");
+
+    if (hasRealConfig) {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+
+      onAuthStateChanged(auth, (user) => {
+        state.user = user;
+        document.getElementById("user-status").textContent = user ? `${user.displayName || user.email}` : "未ログイン";
+        document.getElementById("login-btn").style.display = user ? "none" : "";
+        document.getElementById("logout-btn").style.display = user ? "" : "none";
+      });
+
+      document.getElementById("login-btn").addEventListener("click", async () => {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      });
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        await signOut(auth);
+      });
+
+      try {
+        const q = query(collection(db, "articles"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          state.articles = snap.docs.map(d => {
+            const data = d.data();
+            return {
+              id: d.id,
+              category: data.category || "政治",
+              title: data.title || "",
+              body: data.body || "",
+              author: data.author || "編集部",
+              createdAtLabel: data.createdAt?.toDate ? data.createdAt.toDate().toLocaleDateString("ja-JP") : ""
+            };
+          });
+          document.getElementById("db-status").textContent = "Firestoreから読み込み中";
+        }
+      } catch (err) {
+        document.getElementById("db-status").textContent = "Firestore読込待機中（ルール確認可）";
       }
     }
 
-    window.__firebaseLogin = (e, p) => signInWithEmailAndPassword(auth, e, p);
-    window.__firebaseLogout = () => signOut(auth);
-    window.__firebaseReady = true;
-
-    onAuthStateChanged(auth, (u) => {
-      document.querySelectorAll("[data-admin]").forEach((el) => { el.hidden = !u; });
-      $("openLogin").hidden = Boolean(u);
-    });
-    onSnapshot(query(collection(db, "categories"), orderBy("name", "asc")), (s) => { categories = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderCats(); });
-    onSnapshot(query(collection(db, "articles"), orderBy("createdAt", "desc")), (s) => { articles = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderArticles(); });
-
-    $("homeLink").onclick = (e) => { e.preventDefault(); selectedCat = "すべて"; showListView(); renderCats(); renderArticles(); };
-    $("backToList").onclick = showListView;
-    $("searchInput").oninput = renderArticles;
-    $("artImageFile").onchange = async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      try { setEditorImage(await compressImageAuto(f)); } catch (err) { alert(err.message); e.target.value = ""; }
-    };
-    $("clearArtImage").onclick = () => { $("artImageFile").value = ""; setEditorImage(""); };
-    $("openPost").onclick = () => { $("edTitle").textContent = "記事を投稿"; $("artId").value = ""; $("artTitle").value = ""; $("artBody").value = ""; $("artImageFile").value = ""; setEditorImage(""); $("editorModal").classList.add("open"); };
-    $("editBtn").onclick = () => { if (!currentArticle) return; $("edTitle").textContent = "記事を編集"; $("artId").value = currentArticle.id; $("artTitle").value = currentArticle.title; $("artCat").value = currentArticle.category; $("artBody").value = currentArticle.body; $("artImageFile").value = ""; setEditorImage(currentArticle.imageData || ""); $("editorModal").classList.add("open"); };
-    $("delBtn").onclick = async () => { if (!currentArticle) return; await deleteDoc(doc(db, "articles", currentArticle.id)); showListView(); };
-    $("cancelEd").onclick = () => $("editorModal").classList.remove("open");
-    $("artForm").onsubmit = async (e) => {
+    document.getElementById("post-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const id = $("artId").value;
-      const payload = { title: $("artTitle").value.trim(), category: $("artCat").value, body: $("artBody").value.trim(), imageData: currentImageData, updatedAt: serverTimestamp() };
-      if (id) { await updateDoc(doc(db, "articles", id), payload); activeArticleId = id; }
-      else { const ref = await addDoc(collection(db, "articles"), { ...payload, createdAt: serverTimestamp() }); activeArticleId = ref.id; }
-      $("editorModal").classList.remove("open");
-    };
-    $("openCat").onclick = () => $("catModal").classList.add("open");
-    $("closeCat").onclick = () => $("catModal").classList.remove("open");
-    $("catForm").onsubmit = async (e) => { e.preventDefault(); const name = $("newCat").value.trim(); if (!name) return; await addDoc(collection(db, "categories"), { name }); $("newCat").value = ""; };
+      const title = document.getElementById("title-input").value.trim();
+      const category = document.getElementById("cat-input").value;
+      const body = document.getElementById("body-input").value.trim();
+      if (!title || !body) return;
+
+      const newArticle = {
+        id: "local-" + Date.now(),
+        title,
+        category,
+        body,
+        author: state.user?.displayName || "編集部",
+        createdAtLabel: "たった今"
+      };
+
+      if (db && state.user) {
+        const ref = await addDoc(collection(db, "articles"), {
+          title, category, body,
+          author: newArticle.author,
+          uid: state.user.uid,
+          createdAt: serverTimestamp()
+        });
+        newArticle.id = ref.id;
+        showToast("Firestoreに投稿しました");
+      } else {
+        showToast("画面上に追加しました（Firebase設定後に保存）");
+      }
+
+      state.articles.unshift(newArticle);
+      renderArticles();
+      e.target.reset();
+    });
+
+    renderArticles();
   </script>
 </body>
 </html>
